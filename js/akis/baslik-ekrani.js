@@ -25,6 +25,7 @@ class BaslikEkrani {
   oyunuBaslat() {
     const oyun = this.oyun;
     oyun.sesBaglami.sesMotorunuUyandir();
+    oyun.muzikKutusu.muzigiBaslat(); // <-- Bunu ekle (Play'e basıldığı an sesi açar)
     oyun.profesor.profesorKonussun(
       "The substances in my laboratory mixed together and created mixture monsters! I’m assigning you the role of matter detectives to resolve this situation.",
       "Let’s investigate",
