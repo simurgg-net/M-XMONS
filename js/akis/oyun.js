@@ -37,12 +37,19 @@ class Oyun {
     this.dosyaPenceresi.klasorButonunuBagla();
     this.ekranlar.baslik.ekraniAc();
 
-    // Tarayıcı autoplay engelini aşmak için ekrana ilk dokunuşta intro müziğini başlat
-    const ilkDokunus = () => {
+    // Kullanıcı sayfada herhangi bir yere ilk tıkladığında veya tuşa bastığında müziği başlat
+    const ilkEtkilesim = () => {
       this.sesBaglami.sesMotorunuUyandir();
-      this.muzikKutusu.muzigiBaslat();
-      document.removeEventListener("pointerdown", ilkDokunus);
+      this.muzikKutusu.sesiYukselt();
+      if (this.muzikKutusu.muzikOynatici && !this.muzikKutusu.muzikOynatici.paused) {
+        ["pointerdown", "click", "keydown"].forEach(olay =>
+          document.removeEventListener(olay, ilkEtkilesim, true)
+        );
+      }
     };
-    document.addEventListener("pointerdown", ilkDokunus);
+
+    ["pointerdown", "click", "keydown"].forEach(olay =>
+      document.addEventListener(olay, ilkEtkilesim, true)
+    );
   }
 }
