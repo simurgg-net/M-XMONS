@@ -1,0 +1,13 @@
+#scene{position:relative;flex:0 0 auto;width:min(100%,calc(52vh*4/3));aspect-ratio:4/3;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px #0006;border:3px solid #ffffff2a}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.slot{position:absolute}.slot svg{height:100%;width:auto;display:block;overflow:visible}
+#sd{left:1%;bottom:1%;height:46%}#sm{left:50%;transform:translateX(-50%);bottom:38%;height:40%}#sp{right:3%;bottom:2%;height:64%}
+#sm.bob svg{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-6px) scaleY(1.03)}}
+#sm.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(calc(-50% - 8px))}40%,80%{transform:translateX(calc(-50% + 8px))}}
+.bub{animation:rise 3s ease-in infinite}@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-22px);opacity:0}}
+.cf{position:absolute;top:35%;width:9px;height:14px;border-radius:2px;animation:cf 1.3s ease-out forwards;z-index:4}
+@keyframes cf{to{transform:translate(var(--x),230px) rotate(540deg);opacity:0}}
+#np{position:absolute;left:50%;transform:translateX(-50%);bottom:27%;z-index:3;background:#fff;color:var(--ink);font-weight:600;font-size:clamp(11px,2.6vw,15px);padding:4px 12px;border-radius:99px;box-shadow:0 3px 0 #0003;white-space:nowrap}#np:empty{display:none}
+#sd svg{animation:hop 1.8s ease-in-out infinite;transform-origin:50% 100%}@keyframes hop{50%{transform:translateY(-5px)}}

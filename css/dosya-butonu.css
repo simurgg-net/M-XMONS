@@ -1,0 +1,6 @@
+/* üst bardaki "Monster Files" klasör butonu (ses butonunun yanında) */
+#fb{flex:none;display:flex;align-items:center;gap:6px;height:42px;padding:0 12px 0 8px;border:2px solid #fff;border-radius:14px;background:#ff4d8d;color:#fff;cursor:pointer;font:700 14px "Fredoka",system-ui,sans-serif;box-shadow:0 4px 0 #b02a5f;transition:transform .1s,box-shadow .1s}
+#fb svg{width:30px;height:auto;display:block}
+#fb:hover{background:#ff6aa2}
+#fb:active{transform:translateY(3px);box-shadow:0 1px 0 #b02a5f}
+@media (max-width:420px){#fb span{display:none}#fb{padding:0 8px}}

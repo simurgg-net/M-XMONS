@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MixMonsters</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/temel.css">
+<link rel="stylesheet" href="css/ust-bar.css">
+<link rel="stylesheet" href="css/sahne.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/secenekler.css">
+<link rel="stylesheet" href="css/kartlar.css">
+<link rel="stylesheet" href="css/dosya-penceresi.css">
+<link rel="stylesheet" href="css/dosya-butonu.css">
+<link rel="stylesheet" href="css/hareket-azalt.css">
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg>MixMonsters</div>
+ <div id="pips"></div>
+ <button id="fb" aria-label="Open the Monster Files">
+  <svg viewBox="0 0 72 64" aria-hidden="true">
+   <path d="M6 14a5 5 0 0 1 5-5h16l6 7h28a5 5 0 0 1 5 5v31a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="#f2a900" stroke="#9a6200" stroke-width="3" stroke-linejoin="round"/>
+   <rect x="12" y="22" width="48" height="32" rx="4" fill="#ffd24d" stroke="#9a6200" stroke-width="2.5"/>
+   <g transform="rotate(-8 36 30)"><rect x="17" y="26" width="38" height="12" rx="3" fill="#fff" stroke="#d1303a" stroke-width="2.5"/><text x="36" y="35.5" text-anchor="middle" font-family="Fredoka,system-ui" font-weight="700" font-size="8" fill="#d1303a">TOP SECRET</text></g>
+   <circle cx="30" cy="47" r="5.5" fill="#bfeaff" stroke="#10303f" stroke-width="2.5"/><path d="M34 51l7 6" stroke="#10303f" stroke-width="3.5" stroke-linecap="round"/>
+   <circle cx="47" cy="45" r="2" fill="#10303f"/><circle cx="53" cy="45" r="2" fill="#10303f"/><path d="M46 50q4.5 4 9 0" stroke="#10303f" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg><span>Monster Files</span></button>
+ <button class="ib" id="mb" aria-label="Sound"><svg viewBox="0 0 24 24" id="mi"></svg></button>
+</header>
+<div id="scene"><svg id="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"></svg>
+ <div class="slot" id="sd"></div><div id="np"></div><div class="slot bob" id="sm"></div><div class="slot" id="sp"></div></div>
+<section id="panel"></section>
+</div>
+<div id="ov"><div id="sheet"></div></div>
+
+<script src="js/araclar/dom.js"></script>
+<script src="js/araclar/eleman-kimlikleri.js"></script>
+<script src="js/veri/canavar-listesi.js"></script>
+<script src="js/veri/ses-haritasi.js"></script>
+<script src="js/veri/asama-listesi.js"></script>
+<script src="js/veri/ikon-yollari.js"></script>
+<script src="js/cizim/ikon-cizici.js"></script>
+<script src="js/cizim/poster-cizici.js"></script>
+<script src="js/cizim/laboratuvar-cizici.js"></script>
+<script src="js/cizim/canavar-cizici.js"></script>
+<script src="js/cizim/profesor-cizici.js"></script>
+<script src="js/cizim/dedektif-cizici.js"></script>
+<script src="js/cizim/rozet-cizici.js"></script>
+<script src="js/ses/ses-durumu.js"></script>
+<script src="js/ses/ses-baglami.js"></script>
+<script src="js/ses/nota-calici.js"></script>
+<script src="js/ses/muzik-kutusu.js"></script>
+<script src="js/ses/efekt-sesleri.js"></script>
+<script src="js/ses/konusma-sesi.js"></script>
+<script src="js/ses/ses-butonu.js"></script>
+<script src="js/arayuz/yazi-makinesi.js"></script>
+<script src="js/arayuz/konfeti-patlatici.js"></script>
+<script src="js/arayuz/kart-listesi.js"></script>
+<script src="js/arayuz/panel-yoneticisi.js"></script>
+<script src="js/arayuz/sahne-yoneticisi.js"></script>
+<script src="js/arayuz/ilerleme-noktalari.js"></script>
+<script src="js/arayuz/dosya-penceresi.js"></script>
+<script src="js/arayuz/profesor-konusmasi.js"></script>
+<script src="js/akis/oyun-durumu.js"></script>
+<script src="js/akis/cevap-kontrolcusu.js"></script>
+<script src="js/akis/baslik-ekrani.js"></script>
+<script src="js/akis/dosya-ekrani.js"></script>
+<script src="js/akis/soru-ekrani.js"></script>
+<script src="js/akis/tebrik-ekrani.js"></script>
+<script src="js/akis/rozet-ekrani.js"></script>
+<script src="js/akis/oyun.js"></script>
+<script src="js/ana.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+:root{--ink:#10303f;--amber:#ffb703;--amber2:#e08a00;--r:18px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:radial-gradient(circle at 50% 0,#0f6a8a,#05293a);font-family:"Fredoka",ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column}

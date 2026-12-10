@@ -1,0 +1,7 @@
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.opt{border:3px solid transparent;border-radius:var(--r);padding:12px 8px;color:#fff;font:600 clamp(14px,3.6vw,18px) "Fredoka",system-ui,sans-serif;text-transform:capitalize;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 5px 0 #0003;transition:transform .12s}
+.opt:hover{transform:translateY(-2px)}.opt svg{width:34px;height:34px}
+.c0{background:#2f7df6}.c1{background:#19b36b}.c2{background:#f58a1f}
+.opt.sel{border-color:#fff;outline:4px solid var(--amber);transform:translateY(-3px) scale(1.03)}
+.opt.ok{background:#12a150;outline:4px solid #9bf0bd}.opt.no{background:#e5484d;outline:4px solid #ffb3b5;animation:shk .4s}
+@keyframes shk{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}

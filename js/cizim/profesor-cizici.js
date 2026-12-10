@@ -1,0 +1,11 @@
+// profesör
+class ProfesorCizici{
+static profesoruCiz(){return `<svg viewBox="-30 0 170 232"><ellipse cx="70" cy="226" rx="48" ry="6" fill="#0003"/><rect x="48" y="172" width="18" height="48" rx="4" fill="#26303b"/><rect x="76" y="172" width="18" height="48" rx="4" fill="#26303b"/><ellipse cx="54" cy="222" rx="17" ry="7" fill="#111"/><ellipse cx="88" cy="222" rx="17" ry="7" fill="#111"/>
+<path d="M112 110l9 42" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="122" cy="154" r="8" fill="#ffd9bf"/>
+<path d="M30 100q40-18 80 0l10 80H20z" fill="#fff" stroke="#cdd6e2" stroke-width="3"/><path d="M70 98l-15 26 15 52 15-52z" fill="#eef2f8"/><path d="M66 102h8l4 14-8 9-8-9z" fill="#1f2937"/><g fill="#9aa8b8"><circle cx="70" cy="140" r="2.5"/><circle cx="70" cy="154" r="2.5"/><circle cx="70" cy="168" r="2.5"/></g>
+<path d="M30 108L8 82" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="6" cy="79" r="8" fill="#ffd9bf"/><path d="M6 79L-26 36" stroke="#8b5a2b" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="42" cy="68" r="13" fill="#f7f9fc" stroke="#dfe5ee" stroke-width="2"/><circle cx="98" cy="68" r="13" fill="#f7f9fc" stroke="#dfe5ee" stroke-width="2"/><circle cx="70" cy="64" r="30" fill="#ffd9bf"/>
+<path d="M44 48q26-22 52 0q-26-9-52 0z" fill="#f7f9fc" stroke="#dfe5ee" stroke-width="2"/><path d="M26 28l44-18 44 18-44 18z" fill="#18181d"/><path d="M48 36v11q22 10 44 0V36" fill="#2a2a31"/><path d="M104 30v22" stroke="#f2b01e" stroke-width="3"/><circle cx="104" cy="55" r="4.5" fill="#f2b01e"/>
+<path d="M49 56h14M77 56h14" stroke="#f7f9fc" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="66" r="10" fill="#fff6" stroke="#3a3a3a" stroke-width="2.5"/><circle cx="82" cy="66" r="10" fill="#fff6" stroke="#3a3a3a" stroke-width="2.5"/><path d="M68 66h4" stroke="#3a3a3a" stroke-width="2.5"/><circle cx="58" cy="67" r="3.4" fill="#222"/><circle cx="82" cy="67" r="3.4" fill="#222"/><circle cx="46" cy="78" r="5" fill="#ff9aa8" opacity=".55"/><circle cx="94" cy="78" r="5" fill="#ff9aa8" opacity=".55"/>
+<path d="M54 78q16-9 32 0q-6 9-16 4q-10 5-16-4z" fill="#f7f9fc" stroke="#dfe5ee" stroke-width="2"/><path d="M62 86q8 6 16 0" stroke="#b5483a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
+}
