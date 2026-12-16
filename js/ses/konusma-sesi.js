@@ -288,19 +288,29 @@ class KonusmaSesi {
   }
 }*/
 // 8 benzersiz konuşma MP3'ünü doğrudan Audio nesnelerinde tamponlar ve 0 gecikmeyle oynatır
+// 8 benzersiz konuşma MP3'ünü Web Audio API ile RAM'e (AudioBuffer) çözer ve 0 ms gecikmeyle oynatır
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
     this.muzikKutusu = muzikKutusu;
-    this.sesHavuzu = {};
-    this.aktifSes = null;
-    this.bekleyenTiklama = null;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.bufferHavuzu = {};
+    this.aktifKaynak = null;
+    this.yedekAudio = null;
     this.aktifIslemNo = 0;
 
-    this.sesleriArkaPlandaHazirla();
+    // İlk tıklamada AudioContext'i uyandır
+    const uyandir = () => {
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+    };
+    document.addEventListener("pointerdown", uyandir, { once: true });
+
+    this.sesleriRameYukle();
   }
 
-  async sesleriArkaPlandaHazirla() {
+  async sesleriRameYukle() {
     if (typeof SES_HARITASI === "undefined") return;
 
     const benzersizYollar = [...new Set(
@@ -309,40 +319,21 @@ class KonusmaSesi {
         .map(([, yol]) => yol)
     )];
 
-    for (const yol of benzersizYollar) {
-      await this.tekSesiTamponla(yol);
-    }
+    // Hepsini paralel indirip RAM'de ses tamponuna (AudioBuffer) çöz
+    await Promise.all(
+      benzersizYollar.map(async (yol) => {
+        try {
+          const yanit = await fetch(yol);
+          if (!yanit.ok) return;
+          const dizi = await yanit.arrayBuffer();
+          this.bufferHavuzu[yol] = await this.ctx.decodeAudioData(dizi);
+        } catch (hata) {
+          console.warn("Ses RAM'e çözülemedi:", yol);
+        }
+      })
+    );
 
     this.tikIsaretiGoster();
-  }
-
-  tekSesiTamponla(yol) {
-    return new Promise((coz) => {
-      if (this.sesHavuzu[yol]) {
-        coz();
-        return;
-      }
-
-      const ses = new Audio(yol);
-      ses.preload = "auto";
-      this.sesHavuzu[yol] = ses;
-
-      let bitti = false;
-      const tamamla = () => {
-        if (bitti) return;
-        bitti = true;
-        clearTimeout(zamanAsimi);
-        ses.removeEventListener("canplaythrough", tamamla);
-        ses.removeEventListener("error", tamamla);
-        coz();
-      };
-
-      // Tarayıcı sesi tamamen tamponladığında devam et (en fazla 6 sn bekle)
-      const zamanAsimi = setTimeout(tamamla, 6000);
-      ses.addEventListener("canplaythrough", tamamla, { once: true });
-      ses.addEventListener("error", tamamla, { once: true });
-      ses.load();
-    });
   }
 
   tikIsaretiGoster() {
@@ -386,63 +377,47 @@ class KonusmaSesi {
     }
 
     if (!dosyaYolu) {
-      if (this.muzikKutusu) {
-        this.muzikKutusu.sesiYukselt();
-      }
+      if (this.muzikKutusu) this.muzikKutusu.sesiYukselt();
       if (bitince) bitince();
       return;
     }
 
-    if (this.muzikKutusu) {
-      this.muzikKutusu.sesiKis();
+    if (this.muzikKutusu) this.muzikKutusu.sesiKis();
+
+    // 1. Öncelik: RAM'de hazırsa 0 ms gecikmeyle Web Audio API üzerinden çal
+    const buffer = this.bufferHavuzu[dosyaYolu];
+    if (buffer) {
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      const kaynak = this.ctx.createBufferSource();
+      kaynak.buffer = buffer;
+      kaynak.connect(this.ctx.destination);
+      this.aktifKaynak = kaynak;
+
+      kaynak.onended = () => {
+        if (this.aktifIslemNo !== islemNo) return;
+        this.aktifKaynak = null;
+        this.konusmaSonrasiMuzigiYukselt();
+        if (bitince) bitince();
+      };
+
+      kaynak.start(0);
+      return;
     }
 
-    let ses = this.sesHavuzu[dosyaYolu];
-    if (!ses) {
-      ses = new Audio(dosyaYolu);
-      ses.preload = "auto";
-      this.sesHavuzu[dosyaYolu] = ses;
-    }
-
-    this.aktifSes = ses;
-    ses.currentTime = 0;
-
+    // 2. Öncelik: Tik yanmadan çok hızlı tıklandıysa normal Audio ile çal
+    const ses = new Audio(dosyaYolu);
+    this.yedekAudio = ses;
     ses.onended = () => {
       if (this.aktifIslemNo !== islemNo) return;
-      this.aktifSes = null;
+      this.yedekAudio = null;
       this.konusmaSonrasiMuzigiYukselt();
       if (bitince) bitince();
     };
-
-    ses.onerror = () => {
-      if (this.aktifIslemNo !== islemNo) return;
-      console.warn("Ses dosyası yüklenemedi:", dosyaYolu);
-      this.aktifSes = null;
-      this.konusmaSonrasiMuzigiYukselt();
-      if (bitince) bitince();
-    };
-
-    const oynatmaSozu = ses.play();
-    if (oynatmaSozu !== undefined) {
-      oynatmaSozu.catch((hata) => {
-        if (this.aktifIslemNo !== islemNo) return;
-
-        if (hata.name === "NotAllowedError") {
-          const ilkTiklamadaCal = () => {
-            this.bekleyenTiklama = null;
-            if (this.aktifIslemNo === islemNo && !this.sesDurumu.susturuldu) {
-              ses.play().catch(() => {});
-            }
-          };
-          this.bekleyenTiklama = ilkTiklamadaCal;
-          document.addEventListener("pointerdown", ilkTiklamadaCal, { once: true });
-          return;
-        }
-
-        if (hata.name === "AbortError") return;
-        this.konusmaSonrasiMuzigiYukselt();
-      });
-    }
+    ses.play().catch(() => {
+      if (this.aktifIslemNo === islemNo) this.konusmaSonrasiMuzigiYukselt();
+    });
   }
 
   konusmaSonrasiMuzigiYukselt() {
@@ -453,14 +428,19 @@ class KonusmaSesi {
 
   okumayiDurdur(muzigiYukselt = true) {
     this.aktifIslemNo++;
-    if (this.bekleyenTiklama) {
-      document.removeEventListener("pointerdown", this.bekleyenTiklama);
-      this.bekleyenTiklama = null;
+
+    if (this.aktifKaynak) {
+      try {
+        this.aktifKaynak.onended = null;
+        this.aktifKaynak.stop();
+      } catch (e) {}
+      this.aktifKaynak = null;
     }
-    if (this.aktifSes) {
-      this.aktifSes.pause();
-      this.aktifSes.currentTime = 0;
-      this.aktifSes = null;
+
+    if (this.yedekAudio) {
+      this.yedekAudio.pause();
+      this.yedekAudio.currentTime = 0;
+      this.yedekAudio = null;
     }
 
     if (muzigiYukselt) {
