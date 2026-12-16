@@ -1,14 +1,26 @@
-// Profesörün sahne MP3 kayıtlarını oynatır ve konuşma bitince intro müziğini tekrar yüksek sese alır
+// Tek bir Audio oynatıcısı üzerinden tüm sahne MP3 kayıtlarını sorunsuz ve gecikmesiz oynatır
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
     this.muzikKutusu = muzikKutusu;
-    this.aktifSes = null;
+    this.oynatici = new Audio();
+    this.oynatici.preload = "auto";
     this.bekleyenTiklama = null;
+    this.aktifIslemNo = 0;
+
+    // İlk kullanıcı tıklamasında ses oynatıcısının tarayıcı kilidini aç
+    const kilidiAc = () => {
+      if (this.oynatici.paused && !this.oynatici.src) {
+        this.oynatici.play().catch(() => {});
+        this.oynatici.pause();
+      }
+    };
+    document.addEventListener("pointerdown", kilidiAc, { once: true });
   }
 
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
     this.okumayiDurdur(false);
+    const islemNo = ++this.aktifIslemNo;
 
     if (this.sesDurumu.susturuldu) {
       if (bitince) bitince();
@@ -27,49 +39,43 @@ class KonusmaSesi {
       this.muzikKutusu.sesiKis();
     }
 
-    try {
-      const ses = new Audio(dosyaYolu);
-      this.aktifSes = ses;
+    const ses = this.oynatici;
+    ses.src = dosyaYolu;
+    ses.currentTime = 0;
 
-      ses.onended = () => {
-        if (this.aktifSes !== ses) return;
-        this.aktifSes = null;
-        this.konusmaSonrasiMuzigiYukselt();
-        if (bitince) bitince();
-      };
-
-      ses.onerror = () => {
-        if (this.aktifSes !== ses) return;
-        console.warn("Ses dosyası yüklenemedi:", dosyaYolu);
-        this.aktifSes = null;
-        this.konusmaSonrasiMuzigiYukselt();
-        if (bitince) bitince();
-      };
-
-      const oynatmaSozu = ses.play();
-      if (oynatmaSozu !== undefined) {
-        oynatmaSozu.catch((hata) => {
-          if (this.aktifSes !== ses) return;
-
-          if (hata.name === "NotAllowedError") {
-            const ilkTiklamadaCal = () => {
-              this.bekleyenTiklama = null;
-              if (this.aktifSes === ses && !this.sesDurumu.susturuldu) {
-                ses.play().catch(() => {});
-              }
-            };
-            this.bekleyenTiklama = ilkTiklamadaCal;
-            document.addEventListener("pointerdown", ilkTiklamadaCal, { once: true });
-            return;
-          }
-
-          if (hata.name === "AbortError") return;
-
-          this.konusmaSonrasiMuzigiYukselt();
-        });
-      }
-    } catch (hata) {
+    ses.onended = () => {
+      if (this.aktifIslemNo !== islemNo) return;
       this.konusmaSonrasiMuzigiYukselt();
+      if (bitince) bitince();
+    };
+
+    ses.onerror = () => {
+      if (this.aktifIslemNo !== islemNo) return;
+      console.warn("Ses dosyası yüklenemedi:", dosyaYolu);
+      this.konusmaSonrasiMuzigiYukselt();
+      if (bitince) bitince();
+    };
+
+    const oynatmaSozu = ses.play();
+    if (oynatmaSozu !== undefined) {
+      oynatmaSozu.catch((hata) => {
+        if (this.aktifIslemNo !== islemNo) return;
+
+        if (hata.name === "NotAllowedError") {
+          const ilkTiklamadaCal = () => {
+            this.bekleyenTiklama = null;
+            if (this.aktifIslemNo === islemNo && !this.sesDurumu.susturuldu) {
+              ses.play().catch(() => {});
+            }
+          };
+          this.bekleyenTiklama = ilkTiklamadaCal;
+          document.addEventListener("pointerdown", ilkTiklamadaCal, { once: true });
+          return;
+        }
+
+        if (hata.name === "AbortError") return;
+        this.konusmaSonrasiMuzigiYukselt();
+      });
     }
   }
 
@@ -80,18 +86,13 @@ class KonusmaSesi {
   }
 
   okumayiDurdur(muzigiYukselt = true) {
+    this.aktifIslemNo++;
     if (this.bekleyenTiklama) {
       document.removeEventListener("pointerdown", this.bekleyenTiklama);
       this.bekleyenTiklama = null;
     }
-    if (this.aktifSes) {
-      this.aktifSes.pause();
-      this.aktifSes.currentTime = 0;
-      this.aktifSes = null;
-    }
-    try {
-      speechSynthesis.cancel();
-    } catch (hata) {}
+    this.oynatici.pause();
+    this.oynatici.currentTime = 0;
 
     if (muzigiYukselt) {
       this.konusmaSonrasiMuzigiYukselt();
