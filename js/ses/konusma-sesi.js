@@ -1,4 +1,4 @@
-// Tek bir Audio oynatıcısı üzerinden tüm sahne MP3 kayıtlarını sorunsuz ve gecikmesiz oynatır
+// Tek bir Audio oynatıcısı üzerinden sahne MP3 kayıtlarını RAM'den (0 gecikme ile) oynatır
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
@@ -7,8 +7,8 @@ class KonusmaSesi {
     this.oynatici.preload = "auto";
     this.bekleyenTiklama = null;
     this.aktifIslemNo = 0;
+    this.ramOnbellek = {};
 
-    // İlk kullanıcı tıklamasında ses oynatıcısının tarayıcı kilidini aç
     const kilidiAc = () => {
       if (this.oynatici.paused && !this.oynatici.src) {
         this.oynatici.play().catch(() => {});
@@ -16,6 +16,31 @@ class KonusmaSesi {
       }
     };
     document.addEventListener("pointerdown", kilidiAc, { once: true });
+
+    this.sesleriSiraylaIndir();
+  }
+
+  // 8 benzersiz konuşma MP3'ünü bağlantıyı kilitlemeden sırayla arka planda RAM'e alır
+  async sesleriSiraylaIndir() {
+    if (typeof SES_HARITASI === "undefined") return;
+
+    const benzersizYollar = [...new Set(
+      Object.entries(SES_HARITASI)
+        .filter(([no, yol]) => no !== "0" && yol)
+        .map(([, yol]) => yol)
+    )];
+
+    for (const yol of benzersizYollar) {
+      if (this.ramOnbellek[yol]) continue;
+      try {
+        const yanit = await fetch(yol);
+        if (!yanit.ok) continue;
+        const blob = await yanit.blob();
+        this.ramOnbellek[yol] = URL.createObjectURL(blob);
+      } catch (hata) {
+        // Ağ hatasında sessizce geç, normal yoldan çalar
+      }
+    }
   }
 
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
@@ -40,7 +65,7 @@ class KonusmaSesi {
     }
 
     const ses = this.oynatici;
-    ses.src = dosyaYolu;
+    ses.src = this.ramOnbellek[dosyaYolu] || dosyaYolu;
     ses.currentTime = 0;
 
     ses.onended = () => {
