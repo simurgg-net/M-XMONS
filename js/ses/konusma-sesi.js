@@ -1,10 +1,25 @@
-// Profesörün sahne MP3 kayıtlarını oynatır ve konuşma bitince intro müziğini tekrar yüksek sese alır
+// Profesörün sahne MP3 kayıtlarını önceden yükler, gecikmesiz oynatır ve bitince müziği yükseltir
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
     this.muzikKutusu = muzikKutusu;
     this.aktifSes = null;
     this.bekleyenTiklama = null;
+    this.onbellek = {};
+
+    this.sesleriOncedenYukle();
+  }
+
+  sesleriOncedenYukle() {
+    if (typeof SES_HARITASI === "undefined") return;
+
+    Object.entries(SES_HARITASI).forEach(([sahneNo, yol]) => {
+      if (sahneNo === "0" || !yol) return; // 0.mp3 arka plan müziği, onu atla
+      const ses = new Audio(yol);
+      ses.preload = "auto";
+      ses.load();
+      this.onbellek[yol] = ses;
+    });
   }
 
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
@@ -28,7 +43,14 @@ class KonusmaSesi {
     }
 
     try {
-      const ses = new Audio(dosyaYolu);
+      let ses = this.onbellek[dosyaYolu];
+      if (!ses) {
+        ses = new Audio(dosyaYolu);
+        ses.preload = "auto";
+        this.onbellek[dosyaYolu] = ses;
+      }
+
+      ses.currentTime = 0;
       this.aktifSes = ses;
 
       ses.onended = () => {
@@ -51,7 +73,6 @@ class KonusmaSesi {
         oynatmaSozu.catch((hata) => {
           if (this.aktifSes !== ses) return;
 
-          // Tarayıcı ilk tıklamadan önce otomatik oynatmayı engellediyse, ilk tıklamada MP3'ü başlat
           if (hata.name === "NotAllowedError") {
             const ilkTiklamadaCal = () => {
               this.bekleyenTiklama = null;
@@ -64,7 +85,6 @@ class KonusmaSesi {
             return;
           }
 
-          // Sahne geçişinde kesildiyse (AbortError) sessizce geç
           if (hata.name === "AbortError") return;
 
           this.konusmaSonrasiMuzigiYukselt();
