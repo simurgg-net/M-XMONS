@@ -6,6 +6,6 @@ h2{margin:0;font-size:clamp(18px,4.5vw,22px)}
 p{margin:0;line-height:1.35;font-size:clamp(14px,3.2vw,16px)}
 .chip{align-self:flex-start;background:#e8f4fb;color:#0b6a8f;font-weight:600;font-size:12px;border-radius:99px;padding:4px 10px}
 .who{display:flex;align-items:center;gap:8px;font-size:14px}.av{width:26px;height:26px;border-radius:50%;background:#fff3d1;display:grid;place-items:center}
-.tx{min-height:2.2em}
+.tx{min-height:2.2em;white-space:pre-line}
 .btn{margin-top:auto;border:0;border-radius:14px;height:46px;font:700 17px "Fredoka",system-ui,sans-serif;color:#3b2400;cursor:pointer;background:linear-gradient(#ffd24d,var(--amber));box-shadow:0 4px 0 var(--amber2);transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--amber2)}.btn:disabled{background:#d8dee4;color:#8996a1;box-shadow:0 4px 0 #b7c0c8;cursor:not-allowed}
