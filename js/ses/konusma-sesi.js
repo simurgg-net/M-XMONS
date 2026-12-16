@@ -4,6 +4,7 @@ class KonusmaSesi {
     this.sesDurumu = sesDurumu;
     this.muzikKutusu = muzikKutusu;
     this.aktifSes = null;
+    this.bekleyenTiklama = null;
   }
 
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
@@ -31,42 +32,44 @@ class KonusmaSesi {
       this.aktifSes = ses;
 
       ses.onended = () => {
+        if (this.aktifSes !== ses) return;
         this.aktifSes = null;
         this.konusmaSonrasiMuzigiYukselt();
         if (bitince) bitince();
       };
 
       ses.onerror = () => {
+        if (this.aktifSes !== ses) return;
+        console.warn("Ses dosyası yüklenemedi:", dosyaYolu);
         this.aktifSes = null;
-        this.yedekMetinOku(yedekYazi, bitince);
+        this.konusmaSonrasiMuzigiYukselt();
+        if (bitince) bitince();
       };
 
       const oynatmaSozu = ses.play();
       if (oynatmaSozu !== undefined) {
-        oynatmaSozu.catch(() => {
-          this.yedekMetinOku(yedekYazi, bitince);
+        oynatmaSozu.catch((hata) => {
+          if (this.aktifSes !== ses) return;
+
+          // Tarayıcı ilk tıklamadan önce otomatik oynatmayı engellediyse, ilk tıklamada MP3'ü başlat
+          if (hata.name === "NotAllowedError") {
+            const ilkTiklamadaCal = () => {
+              this.bekleyenTiklama = null;
+              if (this.aktifSes === ses && !this.sesDurumu.susturuldu) {
+                ses.play().catch(() => {});
+              }
+            };
+            this.bekleyenTiklama = ilkTiklamadaCal;
+            document.addEventListener("pointerdown", ilkTiklamadaCal, { once: true });
+            return;
+          }
+
+          // Sahne geçişinde kesildiyse (AbortError) sessizce geç
+          if (hata.name === "AbortError") return;
+
+          this.konusmaSonrasiMuzigiYukselt();
         });
       }
-    } catch (hata) {
-      this.yedekMetinOku(yedekYazi, bitince);
-    }
-  }
-
-  yedekMetinOku(yazi, bitince) {
-    try {
-      speechSynthesis.cancel();
-      if (!yazi || this.sesDurumu.susturuldu) {
-        this.konusmaSonrasiMuzigiYukselt();
-        return;
-      }
-      const konusma = new SpeechSynthesisUtterance(yazi);
-      konusma.lang = "en-US";
-      konusma.rate = 0.95;
-      konusma.onend = () => {
-        this.konusmaSonrasiMuzigiYukselt();
-        if (bitince) bitince();
-      };
-      speechSynthesis.speak(konusma);
     } catch (hata) {
       this.konusmaSonrasiMuzigiYukselt();
     }
@@ -79,6 +82,10 @@ class KonusmaSesi {
   }
 
   okumayiDurdur(muzigiYukselt = true) {
+    if (this.bekleyenTiklama) {
+      document.removeEventListener("pointerdown", this.bekleyenTiklama);
+      this.bekleyenTiklama = null;
+    }
     if (this.aktifSes) {
       this.aktifSes.pause();
       this.aktifSes.currentTime = 0;
