@@ -24,7 +24,7 @@ const ASAMA_LISTESI = [
     dogruSahneNolari: [14, 17, 20],
     yanlisSahneNolari: [15, 18, 21],
     yanlisCevapYazisi: "Try again. A homogeneous mixture has the same composition and appearance throughout. A heterogeneous mixture contains substances that can be seen separately.",
-    sonrakiYazi: "Elimination: This method separates large pieces from small pieces using a perforated tool. Straining: This method separates a solid from a liquid using a filter. Magnetic separation: This method separates magnetic substances, such as iron.",
+    sonrakiYazi: "Elimination: This method separates large pieces from small pieces using a perforated tool.\nStraining: This method separates a solid from a liquid using a filter.\nMagnetic separation: This method separates magnetic substances, such as iron.",
     sonrakiSahneNo: 22,
     kartlar: [
       ["homogeneous", "Same composition and look throughout."],
@@ -38,7 +38,7 @@ const ASAMA_LISTESI = [
     secenekler: ["sieving", "filtration", "magnetization"],
     dogruSahneNolari: [24, 27, 30],
     yanlisSahneNolari: [25, 28, 31],
-    yanlisCevapYazisi: "Elimination: This method separates large pieces from small pieces using a perforated tool. Straining: This method separates a solid from a liquid using a filter. Magnetic separation: This method separates magnetic substances, such as iron.",
+    yanlisCevapYazisi: "Elimination: This method separates large pieces from small pieces using a perforated tool.\nStraining: This method separates a solid from a liquid using a filter.\nMagnetic separation: This method separates magnetic substances, such as iron.",
     kartlar: [
       ["sieving", "Separates large pieces from small ones with a perforated tool."],
       ["filtration", "Separates a solid from a liquid with a filter."],
