@@ -1,25 +1,10 @@
-// Profesörün sahne MP3 kayıtlarını önceden yükler, gecikmesiz oynatır ve bitince müziği yükseltir
+// Profesörün sahne MP3 kayıtlarını oynatır ve konuşma bitince intro müziğini tekrar yüksek sese alır
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
     this.muzikKutusu = muzikKutusu;
     this.aktifSes = null;
     this.bekleyenTiklama = null;
-    this.onbellek = {};
-
-    this.sesleriOncedenYukle();
-  }
-
-  sesleriOncedenYukle() {
-    if (typeof SES_HARITASI === "undefined") return;
-
-    Object.entries(SES_HARITASI).forEach(([sahneNo, yol]) => {
-      if (sahneNo === "0" || !yol) return; // 0.mp3 arka plan müziği, onu atla
-      const ses = new Audio(yol);
-      ses.preload = "auto";
-      ses.load();
-      this.onbellek[yol] = ses;
-    });
   }
 
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
@@ -43,14 +28,7 @@ class KonusmaSesi {
     }
 
     try {
-      let ses = this.onbellek[dosyaYolu];
-      if (!ses) {
-        ses = new Audio(dosyaYolu);
-        ses.preload = "auto";
-        this.onbellek[dosyaYolu] = ses;
-      }
-
-      ses.currentTime = 0;
+      const ses = new Audio(dosyaYolu);
       this.aktifSes = ses;
 
       ses.onended = () => {
